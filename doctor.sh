@@ -4,7 +4,7 @@
 # 适用: 环境初始化后验证、跑不起来先自诊、报障时贴输出给 issue
 # 用法: bash doctor.sh [--net] [--fix] [--cron]
 #   --net   追加真实网络连通检查（dig 223.5.5.5；离线环境不加此参数则跳过该节）
-#   --fix   体检后自动修复可自愈项（建缺失目录/隔离损坏JSON到 results/quarantine/，不动正常数据）
+#   --fix   体检后自动修复可自愈项（建缺失目录/隔离损坏JSON到 数据目录下 quarantine/，不动正常数据）
 #   --cron  不跑体检，直接打印值守 crontab 模板（采集/告警/归档三件套，改路径即可粘贴）
 # 退出码: 0=全部通过  1=存在 FAIL（WARN 不影响退出码）
 # 注意: 本脚本【不】source lib/core.sh —— core.sh 缺 dig/perl 会直接 exit 1，
@@ -14,6 +14,10 @@ SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd) || exit 1
 cd "$SCRIPT_DIR" || exit 1
 source lib/compat.sh
 source lib/version.sh
+
+# 数据目录（与 trends.sh 保持一致：环境变量可覆盖，默认 results/ 与 trends/）
+R_DIR="${COMPARE_RESULTS_DIR:-results}"
+T_DIR="${TRENDS_DIR:-trends}"
 
 # SAVE_LOG：输出落盘（doctor 刻意不 source core.sh，实现因此在 compat.sh）
 save_log_init "$0"
@@ -93,8 +97,18 @@ fi
 echo ""
 echo "  ━━━ 依赖（必需项缺一不可，可选项缺了只降级对应功能） ━━━"
 for c in dig ping awk sed grep cut sort head tail; do
-  if command -v "$c" >/dev/null 2>&1; then ok "必需: $c ($(command -v "$c"))"
-  else fail "必需: $c 未找到（dig=dnsutils/bind-utils；ping=iputils-ping/inetutils）"; fi
+  if command -v "$c" >/dev/null 2>&1; then
+    ok "必需: $c ($(command -v "$c"))"
+  else
+    # 按工具给出各自的安装包名（原先一律套用 dig/ping 的包名，cut/sort 走不通）
+    case "$c" in
+      dig)  _hint="dig=dnsutils / bind-utils / bind" ;;
+      ping) _hint="ping=iputils-ping / inetutils / iputils" ;;
+      cut|sort|head|tail|awk|sed|grep) _hint="$c=coreutils / gawk / sed / grep（多数系统已自带，Termux: pkg install coreutils）" ;;
+      *)    _hint="$c" ;;
+    esac
+    fail "必需: $c 未找到（${_hint}）"
+  fi
 done
 command -v curl    >/dev/null 2>&1 && ok "可选: curl（webhook 推送 / DoH 实测可用）"    || warn "可选: curl 未找到 — trends --webhook 与 DoH 实测将跳过"
 command -v perl    >/dev/null 2>&1 && ok "可选: perl（专项测试可用）"                    || warn "可选: perl 未找到 — 专项测试(tests/01)将跳过"
@@ -127,7 +141,7 @@ esac
 # ---------- 4. 工作目录 ----------
 echo ""
 echo "  ━━━ 工作目录可写（results/ 落采集数据，trends/ 落报告） ━━━"
-for d in results trends; do
+for d in "$R_DIR" "$T_DIR"; do
   if mkdir -p "$d" 2>/dev/null && touch "$d/.doctor-write-test" 2>/dev/null; then
     ok "$d/ 可写（$(cd "$d" && pwd)）"
     rm -f "$d/.doctor-write-test"
@@ -138,16 +152,16 @@ done
 
 # ---------- 5. 数据健康（有数据才查） ----------
 echo ""
-echo "  ━━━ 数据健康（results/compare-*.json） ━━━"
-if ls results/compare-*.json >/dev/null 2>&1; then
-  N_JSON=$(ls results/compare-*.json 2>/dev/null | wc -l | tr -d ' ')
-  LATEST=$(ls results/compare-*.json 2>/dev/null | sort | tail -1)
+echo "  ━━━ 数据健康（${R_DIR}/compare-*.json） ━━━"
+if ls "$R_DIR"/compare-*.json >/dev/null 2>&1; then
+  N_JSON=$(ls "$R_DIR"/compare-*.json 2>/dev/null | wc -l | tr -d ' ')
+  LATEST=$(ls "$R_DIR"/compare-*.json 2>/dev/null | sort | tail -1)
   ok "已积累 $N_JSON 份采集数据（最新: $(basename "$LATEST")）"
   if [ "$N_JSON" -lt 2 ]; then
     warn "仅 1 份数据 — trends 趋势/环比需要 ≥2 份，继续采集: bash compare.sh 223.5.5.5 --watch 30"
   fi
   BAD_N=0
-  for f in results/compare-*.json; do
+  for f in "$R_DIR"/compare-*.json; do
     grep -q '"timestamp"' "$f" 2>/dev/null || BAD_N=$((BAD_N+1))
   done
   if [ "$BAD_N" -gt 0 ]; then
@@ -155,12 +169,12 @@ if ls results/compare-*.json >/dev/null 2>&1; then
   else
     ok "全部 JSON 含 timestamp 字段"
   fi
-  if grep -l '"mode": *"lite"' results/compare-*.json >/dev/null 2>&1 && \
-     grep -l '"mode": *"full"' results/compare-*.json >/dev/null 2>&1; then
+  if grep -l '"mode": *"lite"' "$R_DIR"/compare-*.json >/dev/null 2>&1 && \
+     grep -l '"mode": *"full"' "$R_DIR"/compare-*.json >/dev/null 2>&1; then
     warn "lite 与 full 模式混采 — 评分口径不同，trends 会提示；建议 --since 分段分析"
   fi
 else
-  warn "results/ 暂无采集数据 — 先跑一次: bash compare.sh 223.5.5.5 119.29.29.29"
+  warn "${R_DIR}/ 暂无采集数据 — 先跑一次: bash compare.sh 223.5.5.5 119.29.29.29"
 fi
 
 # ---------- 6. 网络连通（--net 才测真实网络） ----------
@@ -181,7 +195,7 @@ if [ "$FIX_MODE" = "1" ]; then
   echo "  ━━━ 自动修复（--fix：建缺失目录 / 隔离损坏 JSON） ━━━"
   FIXED_N=0
   # ① 建缺失的工作目录（含归档/报障/隔离子目录）
-  for d in results trends trends/archive trends/export results/quarantine; do
+  for d in "$R_DIR" "$T_DIR" "$T_DIR/archive" "$T_DIR/export" "$R_DIR/quarantine"; do
     if [ ! -d "$d" ]; then
       if mkdir -p "$d" 2>/dev/null; then
         echo "  🔧 已创建 $d/"; FIXED_N=$((FIXED_N+1))
@@ -190,21 +204,21 @@ if [ "$FIX_MODE" = "1" ]; then
       fi
     fi
   done
-  # ② 损坏 JSON（缺 timestamp）移入 results/quarantine/ 隔离（不删，可回溯/人工复核）
-  if ls results/compare-*.json >/dev/null 2>&1; then
+  # ② 损坏 JSON（缺 timestamp）移入数据目录下 quarantine/ 隔离（不删，可回溯/人工复核）
+  if ls "$R_DIR"/compare-*.json >/dev/null 2>&1; then
     QMOVED=0
-    for f in results/compare-*.json; do
+    for f in "$R_DIR"/compare-*.json; do
       grep -q '"timestamp"' "$f" 2>/dev/null || {
-        mkdir -p results/quarantine
-        if mv "$f" "results/quarantine/" 2>/dev/null; then
-          echo "  🔧 已隔离损坏文件: $(basename "$f") → results/quarantine/"
+        mkdir -p "$R_DIR/quarantine"
+        if mv "$f" "$R_DIR/quarantine/" 2>/dev/null; then
+          echo "  🔧 已隔离损坏文件: $(basename "$f") → ${R_DIR}/quarantine/"
           QMOVED=$((QMOVED+1)); FIXED_N=$((FIXED_N+1))
         else
           echo "  ❌ 隔离失败: ${f}（权限不足？）"
         fi
       }
     done
-    [ "$QMOVED" -gt 0 ] && echo "     （隔离文件未删除，确认无用后可 rm results/quarantine/* 清空）"
+    [ "$QMOVED" -gt 0 ] && echo "     （隔离文件未删除，确认无用后可 rm ${R_DIR}/quarantine/* 清空）"
   fi
   [ "$FIXED_N" -eq 0 ] && echo "  ✅ 无可自愈项（目录齐全、JSON 完好）" \
                        || echo "  共修复 ${FIXED_N} 项 — 建议重跑 bash doctor.sh 复核"
