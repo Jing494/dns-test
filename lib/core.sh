@@ -574,10 +574,24 @@ print_separator() {
 }
 
 # 打印带标题的头部
+# 显示宽度（终端列数）：ASCII=1，CJK 宽字符=2。bash 的字符串长度数的是字节，不能用来对齐
+disp_width() {
+  printf '%s' "$1" | perl -CSD -ne 'my $w=0; for my $c (split //){ $w += ($c =~ /\p{EastAsianWidth=Wide}|\p{EastAsianWidth=Fullwidth}/) ? 2 : 1 } print $w'
+}
+
+# 按显示宽度右侧补齐到 want 列（含中文时才能与纯 ASCII 行对齐）
+pad_disp() {
+  local s="$1" want="$2" w pad
+  w=$(disp_width "$s")
+  pad=$((want - w))
+  [ "$pad" -lt 0 ] && pad=0
+  printf '%s%*s' "$s" "$pad" ""
+}
+
 print_header() {
   local title="$1"
   echo "╔════════════════════════════════════════════════════════════════════════════╗"
-  printf "║%-76s║\n" "  $title"
+  printf "║%s║\n" "$(pad_disp "  $title" 76)"
   echo "╚════════════════════════════════════════════════════════════════════════════╝"
   echo "测试时间: $(date '+%Y-%m-%d %H:%M:%S')"
 }
@@ -1156,7 +1170,7 @@ finish_dns_tests() {
   echo ""
   echo "  ⏱️  总耗时: $((elapsed / 60))分 $((elapsed % 60))秒"
   echo "╔════════════════════════════════════════════════════════════════════════════╗"
-  echo "║                       基础测试完成 ✓                                      ║"
+  printf "║%s║\n" "$(pad_disp "                       基础测试完成 ✓" 76)"
   echo "╚════════════════════════════════════════════════════════════════════════════╝"
   [ "$tested" -gt 0 ] && { echo ""
     echo "  💡 想对比多个DNS？ → bash compare.sh DNS1 DNS2   （横向对比评分/延迟，可生成HTML报告）"

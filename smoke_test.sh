@@ -3,6 +3,15 @@
 # 自动化冒烟测试：一键验证工具集核心功能
 # 用法: bash smoke_test.sh    （任何一项失败 → 退出码非0，适合CI/改动后回归）
 # ============================================================================
+case "${1:-}" in
+  -h|--help)
+    echo "用法: bash smoke_test.sh"
+    echo "  跑完 25 项冒烟检查（语法/shellcheck/单测/compare/trends/插件表）：全绿退出码 0，任一项失败非 0。"
+    echo "  适合: 改动后回归、CI strict 层、发布前自检。更深的检查见 bash verify.sh。"
+    echo "  选项: -h, --help   显示本帮助后退出（不跑测试）"
+    exit 0 ;;
+esac
+
 cd "$(dirname "$0")" || exit 1
 PASS=0; FAIL=0
 

@@ -2,6 +2,12 @@
 
 > 🌐 **中文**：[README.md](./README.md) ｜ **English**: This document
 
+<p align="center">
+  <img src="docs/images/demo-compare.png" width="820" alt="dns-test: side-by-side score / latency / stability for several DNS servers, with a recommendation">
+</p>
+
+<p align="center"><sub>Measured on a real device (Termux): four DNS servers compared automatically · latency varies with the network, this is one run</sub></p>
+
 A unified toolkit for DNS benchmarking and network diagnostics, with a focus on China's telecom networks (Yunnan Telecom DNS as the default baseline, plus Alibaba/Tencent public DNS for comparison).
 
 > 📄 Full documentation is in Chinese: [README.md](./README.md). This English file is a concise overview.
@@ -79,6 +85,14 @@ perl tools/vowifi/03_test_router_dns.pl 192.168.1.1   # router forwarding check
 bash tools/network/doh_dot_check.sh 223.5.5.5          # DoH/DoT check
 perl examples/01_dns_query.pl --help     # print usage (all examples support --help)
 ```
+
+**Full run** (`bash lite.sh 223.5.5.5` — all 53 checks, one per line):
+
+<p align="center">
+  <img src="docs/images/demo-lite.png" width="700" alt="dns-test lite mode: all 53 checks itemised, including VoWiFi/ePDG, stability, carrier domains and the overall score">
+</p>
+
+> Items marked *environment limited* (restricted UDP, no IPv6 on this host) degrade by design and are not scored against you — they are not tool failures.
 
 ## Environment Notes
 

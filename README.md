@@ -10,6 +10,12 @@
 ![Perl 5.10+](https://img.shields.io/badge/Perl-5.10%2B-blue.svg)
 [![CI](https://github.com/Jing494/dns-test/actions/workflows/smoke.yml/badge.svg)](https://github.com/Jing494/dns-test/actions)
 
+<p align="center">
+  <img src="docs/images/demo-compare.png" width="820" alt="dns-test：多个 DNS 的评分/延迟/稳定性横向对比，附综合推荐">
+</p>
+
+<p align="center"><sub>本机 Termux 实测：4 个 DNS 横向对比，自动给出推荐 · 延迟随网络波动，仅代表本次结果</sub></p>
+
 > 📍 **目录可自由放置**：脚本全部相对定位（`BASH_SOURCE`），拉取/复制到任意目录都能运行。文档示例中的 `dns-test/` 路径请按你的实际目录替换。
 
 > 🏷️ **版本号规则（双轨制）**：`vYYYY.MM.N` 日期式（N=当月发布序号）↔ 语义 `vX.Y`（X=主版本，重大重构才升；Y=次版本，功能更新）。补丁级修复仅递增日期式 N。
@@ -39,6 +45,14 @@ bash dns-test.sh       # 交互引导测试（或 bash lite.sh 223.5.5.5 0 快�
 ```
 
 → 多 DNS 横向对比用 `bash compare.sh DNS1 DNS2 --html`，历史趋势用 `bash trends.sh --html`（结果存 results/、趋势存 trends/）。
+
+**完整输出**（`bash lite.sh 223.5.5.5`，53 项逐条结果）：
+
+<p align="center">
+  <img src="docs/images/demo-lite.png" width="700" alt="dns-test lite 模式 53 项逐条测试结果，含 VoWiFi/ePDG、稳定性、运营商域名与综合评分">
+</p>
+
+> ⚠️ 图中标注「环境限制」的项（UDP 受限、本机无 IPv6）是按设计降级，不计入扣分，非工具异常。
 
 ## 📚 文档导航
 
