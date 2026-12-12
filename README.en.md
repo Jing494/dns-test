@@ -85,6 +85,14 @@ bash tools/network/doh_dot_check.sh 223.5.5.5          # DoH/DoT check
 perl examples/01_dns_query.pl --help     # print usage (all examples support --help)
 ```
 
+**Full run** (`bash lite.sh 223.5.5.5` — all 53 checks, one per line):
+
+<p align="center">
+  <img src="docs/images/demo-lite.png" width="700" alt="dns-test lite mode: all 53 checks itemised, including VoWiFi/ePDG, stability, carrier domains and the overall score">
+</p>
+
+> Items marked *environment limited* (restricted UDP, no IPv6 on this host) degrade by design and are not scored against you — they are not tool failures.
+
 ## Environment Notes
 
 - The scripts auto-detect the environment (`🌐 环境: Linux/macOS | dig✅... | IPv6:可用`), so results can be interpreted correctly (sandbox vs real machine).
