@@ -1,8 +1,3 @@
-<p align="center">
-  <img src="docs/images/demo-compare.png" width="780" alt="dns-test：多个 DNS 的评分/延迟/稳定性横向对比，附综合推荐">
-</p>
-
-<p align="center"><sub>本机 Termux 实测：4 个 DNS 横向对比，自动给出推荐。延迟随网络波动，仅代表本次结果。</sub></p>
 # 🌐 DNS/网络测试工具集
 
 > 🌐 **English**：[README.en.md](./README.en.md) ｜ **中文**：本文档
@@ -14,6 +9,12 @@
 ![Bash 3.2+](https://img.shields.io/badge/Bash-3.2%2B-blue.svg)
 ![Perl 5.10+](https://img.shields.io/badge/Perl-5.10%2B-blue.svg)
 [![CI](https://github.com/Jing494/dns-test/actions/workflows/smoke.yml/badge.svg)](https://github.com/Jing494/dns-test/actions)
+
+<p align="center">
+  <img src="docs/images/demo-compare.png" width="820" alt="dns-test：多个 DNS 的评分/延迟/稳定性横向对比，附综合推荐">
+</p>
+
+<p align="center"><sub>本机 Termux 实测：4 个 DNS 横向对比，自动给出推荐 · 延迟随网络波动，仅代表本次结果</sub></p>
 
 > 📍 **目录可自由放置**：脚本全部相对定位（`BASH_SOURCE`），拉取/复制到任意目录都能运行。文档示例中的 `dns-test/` 路径请按你的实际目录替换。
 
