@@ -597,7 +597,7 @@ echo "  数据源: $SRC_DIR/compare-*.json  |  产物: $OUT_DIR/"
 echo "  期间: ${T0_TS} ~ ${T1_TS}${FRESHNESS:+  |  最新采集: ${FRESHNESS}}"
 echo ""
 
-printf "  %-46s %-6s %-9s %-8s %-9s %-8s %-9s\n" "DNS" "样本" "评分均值" "评分趋势" "延迟均值" "延迟趋势" "P95延迟"
+printf "  %s %s %s %s %s %s %s\n" "$(pad_disp "DNS" 46)" "$(pad_disp "样本" 6)" "$(pad_disp "评分均值" 9)" "$(pad_disp "评分趋势" 8)" "$(pad_disp "延迟均值" 9)" "$(pad_disp "延迟趋势" 8)" "$(pad_disp "P95延迟" 9)"
 print_separator
 
 if [ "$GEN_CSV" = "1" ]; then
@@ -847,9 +847,9 @@ for k in "${!RAW_ADDR[@]}"; do
 "
 
   if [ "$n_ok" -ge 1 ]; then
-    printf "  %-46s %-6s %-9s %-8s %-9s %-8s %-9s%s\n" "$addr_show" "$n_ok" "$score_mean%" "$score_t" "${delay_mean}ms" "$delay_t" "$p95_show" "$un_suffix"
+    printf "  %s %s %s %s %s %s %s%s\n" "$(pad_disp "$addr_show" 46)" "$(pad_disp "$n_ok" 6)" "$(pad_disp "$score_mean%" 9)" "$(pad_disp "$score_t" 8)" "$(pad_disp "${delay_mean}ms" 9)" "$(pad_disp "$delay_t" 8)" "$(pad_disp "$p95_show" 9)" "$un_suffix"
   else
-    printf "  %-46s %-6s %-9s %-8s %-9s %-8s %-9s%s\n" "$addr_show" "0" "-" "-" "-" "-" "-" "$un_suffix"
+    printf "  %s %s %s %s %s %s %s%s\n" "$(pad_disp "$addr_show" 46)" "$(pad_disp "0" 6)" "$(pad_disp "-" 9)" "$(pad_disp "-" 8)" "$(pad_disp "-" 9)" "$(pad_disp "-" 8)" "$(pad_disp "-" 9)" "$un_suffix"
   fi
 
   # 时段分析：按小时聚合延迟（ts 取 HH 字段），每小时≥3样本才可信；输出最优/最差时段
