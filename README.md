@@ -1,4 +1,8 @@
-<!-- TODO: 首屏截图 -->
+<p align="center">
+  <img src="docs/images/demo-compare.png" width="780" alt="dns-test：多个 DNS 的评分/延迟/稳定性横向对比，附综合推荐">
+</p>
+
+<p align="center"><sub>本机 Termux 实测：4 个 DNS 横向对比，自动给出推荐。延迟随网络波动，仅代表本次结果。</sub></p>
 # 🌐 DNS/网络测试工具集
 
 > 🌐 **English**：[README.en.md](./README.en.md) ｜ **中文**：本文档
