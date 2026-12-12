@@ -1,4 +1,8 @@
-<!-- TODO: 首屏截图 -->
+<p align="center">
+  <img src="docs/images/demo-compare.png" width="780" alt="dns-test: side-by-side score / latency / stability for several DNS servers, with a recommendation">
+</p>
+
+<p align="center"><sub>Measured on a real device (Termux): four DNS servers compared, with an automatic recommendation. Latency varies with the network; numbers reflect that single run.</sub></p>
 # DNS / Network Testing Toolkit
 
 > 🌐 **中文**：[README.md](./README.md) ｜ **English**: This document
