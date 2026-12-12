@@ -45,6 +45,14 @@ bash dns-test.sh       # 交互引导测试（或 bash lite.sh 223.5.5.5 0 快�
 
 → 多 DNS 横向对比用 `bash compare.sh DNS1 DNS2 --html`，历史趋势用 `bash trends.sh --html`（结果存 results/、趋势存 trends/）。
 
+**完整输出**（`bash lite.sh 223.5.5.5`，53 项逐条结果）：
+
+<p align="center">
+  <img src="docs/images/demo-lite.png" width="700" alt="dns-test lite 模式 53 项逐条测试结果，含 VoWiFi/ePDG、稳定性、运营商域名与综合评分">
+</p>
+
+> ⚠️ 图中标注「环境限制」的项（UDP 受限、本机无 IPv6）是按设计降级，不计入扣分，非工具异常。
+
 ## 📚 文档导航
 
 | 文档 | 用途 |
