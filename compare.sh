@@ -521,14 +521,14 @@ compute_show_facts
 
 echo ""
 echo "════ 对比结果（总耗时 ${COST}s） ════"
-printf "  %-3s %-42s %-9s %-10s %-8s\n" "#" "DNS" "评分" "延迟ms" "稳定性"
+printf "  %-3s %s %s %s %s\n" "#" "$(pad_disp "DNS" 42)" "$(pad_disp "评分" 9)" "$(pad_disp "延迟ms" 10)" "$(pad_disp "稳定性" 8)"
 rank=0
 for i in "${!DNS_ARGS[@]}"; do
   rank=$((rank+1))
   # 展示值统一来自 compute_show_facts（标签/评分/延迟+抖动/稳定性）
   dshow="${DNS_ARGS[$i]}"
   [ -n "${LBL[$i]}" ] && dshow="${dshow}·${LBL[$i]}"
-  printf "  %-3d %-42s %-9s %-10s %-8s\n" "$rank" "$dshow" "${SV[$i]}" "${DV[$i]}" "${TV[$i]}"
+printf "  %-3d %s %s %s %s\n" "$rank" "$(pad_disp "$dshow" 42)" "$(pad_disp "${SV[$i]}" 9)" "$(pad_disp "${DV[$i]}" 10)" "$(pad_disp "${TV[$i]}" 8)"
 done
 
 BEST=""; BEST_IDX=-1; BEST_SCORE=-1; BEST_DELAY=99999
