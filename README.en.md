@@ -1,12 +1,13 @@
-<p align="center">
-  <img src="docs/images/demo-compare.png" width="780" alt="dns-test: side-by-side score / latency / stability for several DNS servers, with a recommendation">
-</p>
-
-<p align="center"><sub>Measured on a real device (Termux): four DNS servers compared, with an automatic recommendation. Latency varies with the network; numbers reflect that single run.</sub></p>
 # DNS / Network Testing Toolkit
 
 > 🌐 **中文**：[README.md](./README.md) ｜ **English**: This document
 
+
+<p align="center">
+  <img src="docs/images/demo-compare.png" width="820" alt="dns-test: side-by-side score / latency / stability for several DNS servers, with a recommendation">
+</p>
+
+<p align="center"><sub>Measured on a real device (Termux): four DNS servers compared automatically · latency varies with the network, this is one run</sub></p>
 A unified toolkit for DNS benchmarking and network diagnostics, with a focus on China's telecom networks (Yunnan Telecom DNS as the default baseline, plus Alibaba/Tencent public DNS for comparison).
 
 > 📄 Full documentation is in Chinese: [README.md](./README.md). This English file is a concise overview.
